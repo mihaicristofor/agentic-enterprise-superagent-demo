@@ -9,8 +9,11 @@ import { searchKnowledge } from './knowledge.ts';
 import { sampleContract, validateContract } from './schema-studio.ts';
 import { AsyncJobs } from './async-jobs.ts';
 import { Commerce } from './commerce.ts';
+import { CustomizationStudio, packs, example, decide } from './customization.ts';
 import { Platform, configuredAdvisor } from './agent-platform.ts';
 const assets:Record<string,[string,string]>={
+  '/studio':['studio.html','text/html; charset=utf-8'],
+  '/studio.js':['studio.js','text/javascript; charset=utf-8'],
   '/lab':['lab.html','text/html; charset=utf-8'],
   '/lab.js':['lab.js','text/javascript; charset=utf-8'],
   '/':['platform.html','text/html; charset=utf-8'],
@@ -27,6 +30,7 @@ async function body(req:IncomingMessage){
 }
 function json(res:ServerResponse,status:number,value:unknown){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
 export function createApp(store=new EnterpriseStore()){
+  const studio=new CustomizationStudio(store);
   const platform=new Platform(store,configuredAdvisor());
   const workflow=new WorkflowEngine(store,configuredPlanner());
   const commerce=new Commerce(store);
@@ -39,6 +43,7 @@ export function createApp(store=new EnterpriseStore()){
       if(req.method==='GET'&&assets[path]){
         const [file,mime]=assets[path];res.writeHead(200,{'Content-Type':mime});return res.end(readFileSync(new URL('./'+file,import.meta.url)));
       }
+      if(req.method==='GET'&&path==='/api/studio/catalog')return json(res,200,{packs,example});
       if(req.method==='GET'&&path==='/api/jobs')return json(res,200,jobs.list());
       if(req.method==='GET'&&path==='/api/workflow/runs')return json(res,200,workflow.list());
       if(req.method==='GET'&&path.startsWith('/api/workflow/runs/'))return json(res,200,workflow.get(path.split('/').pop()!));
@@ -54,6 +59,12 @@ export function createApp(store=new EnterpriseStore()){
       if(req.method!=='POST')return json(res,404,{error:'Not found'});
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON required'});
       const b=await body(req);
+      if(path==='/api/studio/decide')return json(res,200,decide(b.message,b.token));
+      if(path==='/api/studio/inspect')return json(res,200,studio.inspect(b.token));
+      if(path==='/api/studio/propose')return json(res,201,studio.propose(b.token,b.spec));
+      if(path==='/api/studio/record')return json(res,200,studio.record(b.token,b));
+      if(path==='/api/studio/get')return json(res,200,studio.get(b.token,b.id));
+      if(path==='/api/studio/advance')return json(res,200,studio.advance(b.token,b.id,b.fingerprint,b.operation));
       if(path==='/api/jobs/enqueue')return json(res,201,jobs.enqueue(b.key,b.payload));
       if(path==='/api/jobs/run')return json(res,200,jobs.runOnce(b.fail===true));
       if(path==='/api/schema/validate')return json(res,200,validateContract(b));

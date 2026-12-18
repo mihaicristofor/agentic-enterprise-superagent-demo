@@ -16,6 +16,20 @@ npm start
 
 Open the workbench, generate a reviewed integration plan, inspect the seven specialist artifacts and the CPM/resource forecast, then approve the exact plan. Open **Service operations** to exercise inbox, case assignment, escalation approvals, trigger-produced outbox, failure/retry, remote read-back and the quote widget. SQLite data persists in `enterprise-demo.sqlite`; use `DEMO_DB=:memory:` for ephemeral runs.
 
+## v0.5 — tenant-scoped customization studio
+
+Open **Customization studio** at `/studio`. This original synthetic implementation brings together two complementary patterns: specification-driven enterprise customization and a centrally governed, context-selective application runtime.
+
+1. In anonymous mode, resolve a greeting or business requirement. The decision layer restricts initial context; protected application access requires a selected local demo identity.
+2. Select `north-engineer`. Edit the structured specification: canonical object, test environment, precise form/group, field type, required/read-only constraints, bilingual labels, relationship, widget access mode and asynchronous change capture.
+3. Compile the requirement. Invalid or ambiguous input halts before a plan is written. Advice/diagnosis generates an inspection-only preview; execute generates a stored versioned plan. Inspect selected skill packs, traceability matrix, generated SQL preview, UI metadata, language catalog, widget, typed query and event contracts.
+4. Switch to `north-reviewer`, approve structural review and explicitly publish the same fingerprint. The server independently recompiles, verifies the source revision, stores an immutable artifact snapshot and checks read-back and the database-triggered release event.
+5. Switch back to `north-engineer`. The newly published field appears in a metadata-driven sample editor. Enter a value to exercise type/required rules, optimistic concurrency and tenant-scoped persistence. For optional asynchronous fields, insert/update/delete create before/after events in the database queue. Switch to `south-engineer` to see an independent workspace.
+
+The 16 skill descriptors are selected by dependency and requirement, rather than loaded indiscriminately. The deterministic compiler and structural critic are executable; the demonstration does not claim that 16 independent LLM agents ran. The SQL Server migration, widget/API and relationship definitions are generated contracts, not actual vendor deployment. The local sample editor executes field-level validation and persistence; its queue captures events, while the separate Agent lab demonstrates leased delivery/retry. The fake identities deliberately model capability boundaries, **not real authentication**. The pre-existing operations demo is not tenant-isolated. No production data, private artifacts, vendor DSL or proprietary code is published.
+
+See `customization.test.ts` for ambiguity stops, read-only intent, conditional generation, role/tenant isolation, approval sequencing, integrity, stale revision, read-back, release events, typed field execution, asynchronous I/U/D triggers, and HTTP integration.
+
 ## v0.4 — execution and decision-intelligence lab
 Visit **Agent lab** at `/lab` alongside the original workbench and service operations. The lab adds working modules, not just documentation:
 
@@ -33,7 +47,7 @@ Run the included tests to verify the behavior. The lab makes no network requests
 
 | Competency | Executable evidence |
 |---|---|
-| Skill engineering & versioning | Seven specialist descriptors in `skill-registry.ts`, original three detailed skill packs |
+| Skill engineering & versioning | 16 customization packs in `customization.ts`, seven specialist descriptors in `skill-registry.ts`, original three detailed skill packs |
 | Context engineering / retrieval | Keyword-ranked skill context (not vector RAG), selective context loading in toolkit |
 | Agentic engineering & governance | Specialist artifact pipeline, independent injectable reviewer, exact-plan approval, stored run and audit |
 | TypeScript / JavaScript / DSL | Node API, browser widgets, typed contracts, validated form parser and symbol resolution |
@@ -43,7 +57,7 @@ Run the included tests to verify the behavior. The lab makes no network requests
 | Project scheduling & decision intelligence | CPM forward/backward pass, slack, resource/skill calendars with daily reserve, dependency and priority scheduling, deadline feasibility and alternative staffing |
 | Analytics | Forecast ledger, utilization, workday comparison, operational KPIs, history |
 | Human-in-the-loop | Exact fingerprint approval, stale case revision checks and replay-safe state transitions |
-| Full-stack | Two browser workspaces, local Node server, SQLite persistence, API integration tests |
+| Full-stack | Four browser workspaces, local Node server, SQLite persistence, API integration tests |
 | Reliability | Validation, audit, rollback, retry/dead letter, deterministic tests |
 
 ## Architecture
@@ -88,7 +102,7 @@ The SQLite trigger enqueues a synthetic case event atomically when priority chan
 
 ## Verification and limitations
 
-Run `npm test`: 62 tests covering the toolkit, domain service, scheduler, context selection, approvals, trigger, HTTP flow and MCP subset. Browser JavaScript syntax checked; no visual browser automation available in the development environment. The app binds to loopback; **not production authentication or authorization**. The original workbench artifacts are fixed synthetic templates, not autonomous arbitrary application generation; approval there persists a validated manifest, not generated code. The new lab executes a bounded set of real local tools and an explicit approved case action. The running service desk independently demonstrates real local business state changes. No real CRM/ERP endpoints, commercial SDK, original private code, customer records or secrets are part of the demo. This is a portfolio reconstruction, not evidence that every private project has been reproduced.
+Run `npm test`: 71 tests covering the toolkit, domain service, scheduler, context selection, approvals, trigger, HTTP flow and MCP subset. Browser JavaScript syntax checked; no visual browser automation available in the development environment. The app binds to loopback; **not production authentication or authorization**. The original workbench artifacts are fixed synthetic templates, not autonomous arbitrary application generation; approval there persists a validated manifest, not generated code. The new lab executes a bounded set of real local tools and an explicit approved case action. The running service desk independently demonstrates real local business state changes. No real CRM/ERP endpoints, commercial SDK, original private code, customer records or secrets are part of the demo. This is a portfolio reconstruction, not evidence that every private project has been reproduced.
 
 ## Layout
 
