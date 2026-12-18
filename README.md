@@ -1,8 +1,52 @@
-# Enterprise Agentic AI Platform
+# Agentic AI Solution Engineering Platform
 
-**An executable portfolio workbench for agentic software engineering, enterprise integration and decision intelligence.**
+**Knowledge-driven agentic solution engineering — procedural RAG, context engineering, specialist orchestration, evaluation and governed execution.**
 
-Public demonstration of transferable engineering patterns: specialist skill packs, context routing, governed artifact generation, asynchronous database triggers, integration workers and resource-aware project scheduling. All code and records are synthetic, newly authored for this demonstration, rather than a publication of commercial source code.
+This portfolio implements a bounded AI architecture inspired by general patterns from established enterprise engineering systems. All public knowledge cards, data and implementation are newly written synthetic examples. It contains no production code, vendor knowledge base, customer data or credentials.
+
+## v1.0 — Agentic solution engine (start here)
+
+Run `npm test` and `npm start` with Node.js 24+. Open http://127.0.0.1:3000. The primary interface is now the agent workspace. The former workbench remains at `/workbench`, and the enterprise execution examples are available through the tool lab, customization studio and operations.
+
+### What the engine actually runs
+
+- **Knowledge engineering:** 50 original procedural cards, 11 specialist skill domains, explicit rule-to-skill mappings and linked prerequisite knowledge. The corpus contains decision rules, procedures, verification criteria and cross-domain references, not just free-form prompts.
+- **Agentic retrieval:** query decomposition, BM25-style lexical ranking with controlled synonym expansion, title/tag coverage reranking, score cutoff, source provenance and corrective graph loading to cover required procedures. Optional real embeddings combine cosine similarity with lexical scores. No neural reranker is claimed.
+- **Document ingestion:** per-workspace plain-text ingestion, stable source/version/chunk IDs, overlap chunking, latest-version retrieval, optional embedding search and role-filtered context. Imported content is untrusted reference data, not policy. No files are sent to a provider unless model/embedding modes are explicitly enabled; use synthetic data only.
+- **Context engineering:** role capsules, required procedural references, scoped supplementary document snippets, reviewed dependency handoffs and approved experience. Context character budget is enforced independently of the LLM; this is not a measured model token budget.
+- **Agentic architecture:** a solution architect derives a dependency DAG from retrieved skills. Ready independent packages run concurrently (maximum three); dependent packages receive only accepted predecessor handoffs. An optional LLM can propose additional queries, select role-owned procedures, request a second search and call narrow read-only fixture tools.
+- **Evaluation and correction:** an independent code reviewer validates role ownership, evidence IDs, duplicate references and mandatory procedure coverage. In model mode a separate reviewer call may also reject; neither model can bypass deterministic checks. Failed work receives specific feedback and up to two repair rounds; exhaustion blocks its dependents. Evaluation does not certify semantic entailment, factual correctness, or actual implementation of the design.
+- **Governed experience:** exact reviewed artifact fingerprint, explicit demo human-reviewer action, optimistic workspace revision, transactionally persisted approved design and read-back. Unapproved and foreign-workspace memory is excluded. No framework grants external production access.
+- **Observability:** persisted query results, corrective graph loads, context IDs and sizes, package dispatch waves, tool results, reviews, model-call counts and approval/read-back. A fixed 10-query retrieval fixture reports recall and precision among returned top-five candidates; these are synthetic tests, not externally validated scores.
+
+### Run offline or with an LLM
+
+Default is an offline deterministic policy engine. It does execute retrieval, dependency planning, bounded orchestration, context construction, structural validation, tool fixtures and persistence, but **does not claim to run separate LLMs in offline mode**. Model mode calls distinct architect, worker and reviewer roles through an operator-configured chat-completions-compatible provider (same configured model, separate prompts). Each run permits at most 60 model calls and three concurrent workers.
+
+```sh
+AGENT_LLM=1 LLM_ENDPOINT=https://YOUR_PROVIDER_CHAT_ENDPOINT LLM_MODEL=YOUR_MODEL LLM_API_KEY=YOUR_KEY npm start
+# optional vector retrieval, set these in the environment as well:
+# AGENT_EMBEDDINGS=1 EMBEDDING_ENDPOINT=https://YOUR_PROVIDER_EMBEDDING_ENDPOINT EMBEDDING_MODEL=YOUR_EMBEDDING_MODEL
+```
+
+The optional model and embedding adapters are tested against an injected fixture and a local HTTP provider simulation, not against a paid or production model. No credentials are built into the repository. Workspace selection and reviewer label are demo identities, not authentication. Run on loopback only; do not expose to untrusted users. The older execution examples remain useful as agent tools, but most are not automatically invoked end-to-end from this new design engine.
+
+### Source map
+
+| Competency | Executable evidence |
+|---|---|
+| Procedural knowledge graph, retrieval and skill routing | `agent-knowledge.ts` |
+| Document ingest, chunking, versioning and scoped retrieval | `agent-documents.ts` |
+| Agent harness, role-specific context, DAG, parallel workers, tool gateway, critic, repair and memory | `agent-engine.ts` |
+| Retrieval evaluation | `agent-eval.ts` |
+| Regression and adversarial tests | `agent-engine.test.ts` |
+| Interactive trace and knowledge explorer | `agent-workspace.html`, `agent-workspace.js`, `agent-workspace.css` |
+
+### Reproducible verification
+
+`npm test` runs 86 regression tests across the new engine and retained enterprise modules. The new tests explicitly verify dependency graph integrity, corpus query ranking and abstention, injected vector search, malformed provider outputs, scoped document ingestion and versioning, workspace isolation, stale approval, separate review and repair, capped concurrency, tool denial under adversarial input, additional retrieval, and local HTTP model/embedding adapters. Actual LLM outcome quality and production deployment remain unverified.
+
+---
 
 ## Run locally
 
@@ -14,7 +58,7 @@ npm start
 # http://127.0.0.1:3000
 ```
 
-Open the workbench, generate a reviewed integration plan, inspect the seven specialist artifacts and the CPM/resource forecast, then approve the exact plan. Open **Service operations** to exercise inbox, case assignment, escalation approvals, trigger-produced outbox, failure/retry, remote read-back and the quote widget. SQLite data persists in `enterprise-demo.sqlite`; use `DEMO_DB=:memory:` for ephemeral runs.
+Open the integration workbench at `/workbench`, generate a reviewed integration plan, inspect the seven specialist artifacts and the CPM/resource forecast, then approve the exact plan. Open **Service operations** to exercise inbox, case assignment, escalation approvals, trigger-produced outbox, failure/retry, remote read-back and the quote widget. SQLite data persists in `enterprise-demo.sqlite`; use `DEMO_DB=:memory:` for ephemeral runs.
 
 ## v0.5 — tenant-scoped customization studio
 
@@ -57,7 +101,7 @@ Run the included tests to verify the behavior. The lab makes no network requests
 | Project scheduling & decision intelligence | CPM forward/backward pass, slack, resource/skill calendars with daily reserve, dependency and priority scheduling, deadline feasibility and alternative staffing |
 | Analytics | Forecast ledger, utilization, workday comparison, operational KPIs, history |
 | Human-in-the-loop | Exact fingerprint approval, stale case revision checks and replay-safe state transitions |
-| Full-stack | Four browser workspaces, local Node server, SQLite persistence, API integration tests |
+| Full-stack | Five browser workspaces, local Node server, SQLite persistence, API integration tests |
 | Reliability | Validation, audit, rollback, retry/dead letter, deterministic tests |
 
 ## Architecture
@@ -102,7 +146,7 @@ The SQLite trigger enqueues a synthetic case event atomically when priority chan
 
 ## Verification and limitations
 
-Run `npm test`: 71 tests covering the toolkit, domain service, scheduler, context selection, approvals, trigger, HTTP flow and MCP subset. Browser JavaScript syntax checked; no visual browser automation available in the development environment. The app binds to loopback; **not production authentication or authorization**. The original workbench artifacts are fixed synthetic templates, not autonomous arbitrary application generation; approval there persists a validated manifest, not generated code. The new lab executes a bounded set of real local tools and an explicit approved case action. The running service desk independently demonstrates real local business state changes. No real CRM/ERP endpoints, commercial SDK, original private code, customer records or secrets are part of the demo. This is a portfolio reconstruction, not evidence that every private project has been reproduced.
+Run `npm test`: 86 tests covering the toolkit, domain service, scheduler, context selection, approvals, trigger, HTTP flow and MCP subset. Browser JavaScript syntax checked; no visual browser automation available in the development environment. The app binds to loopback; **not production authentication or authorization**. The original workbench artifacts are fixed synthetic templates, not autonomous arbitrary application generation; approval there persists a validated manifest, not generated code. The new lab executes a bounded set of real local tools and an explicit approved case action. The running service desk independently demonstrates real local business state changes. No real CRM/ERP endpoints, commercial SDK, original private code, customer records or secrets are part of the demo. This is a portfolio reconstruction, not evidence that every private project has been reproduced.
 
 ## Layout
 

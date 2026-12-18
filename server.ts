@@ -10,13 +10,18 @@ import { sampleContract, validateContract } from './schema-studio.ts';
 import { AsyncJobs } from './async-jobs.ts';
 import { Commerce } from './commerce.ts';
 import { CustomizationStudio, packs, example, decide } from './customization.ts';
+import {AgentEngine,configuredModel,configuredEmbedding} from './agent-engine.ts';
+import {evaluateRetrieval} from './agent-eval.ts';
 import { Platform, configuredAdvisor } from './agent-platform.ts';
 const assets:Record<string,[string,string]>={
   '/studio':['studio.html','text/html; charset=utf-8'],
   '/studio.js':['studio.js','text/javascript; charset=utf-8'],
   '/lab':['lab.html','text/html; charset=utf-8'],
   '/lab.js':['lab.js','text/javascript; charset=utf-8'],
-  '/':['platform.html','text/html; charset=utf-8'],
+  '/':['agent-workspace.html','text/html; charset=utf-8'],
+  '/agent-workspace.js':['agent-workspace.js','text/javascript; charset=utf-8'],
+  '/agent-workspace.css':['agent-workspace.css','text/css; charset=utf-8'],
+  '/workbench':['platform.html','text/html; charset=utf-8'],
   '/platform.js':['platform.js','text/javascript; charset=utf-8'],
   '/platform.css':['platform.css','text/css; charset=utf-8'],
   '/operations':['dashboard.html','text/html; charset=utf-8'],
@@ -30,6 +35,7 @@ async function body(req:IncomingMessage){
 }
 function json(res:ServerResponse,status:number,value:unknown){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
 export function createApp(store=new EnterpriseStore()){
+  const agent=new AgentEngine(store,configuredModel(),configuredEmbedding());
   const studio=new CustomizationStudio(store);
   const platform=new Platform(store,configuredAdvisor());
   const workflow=new WorkflowEngine(store,configuredPlanner());
@@ -43,6 +49,8 @@ export function createApp(store=new EnterpriseStore()){
       if(req.method==='GET'&&assets[path]){
         const [file,mime]=assets[path];res.writeHead(200,{'Content-Type':mime});return res.end(readFileSync(new URL('./'+file,import.meta.url)));
       }
+      if(req.method==='GET'&&path==='/api/agent/catalog')return json(res,200,agent.catalog());
+      if(req.method==='GET'&&path==='/api/agent/eval')return json(res,200,await evaluateRetrieval(agent.index));
       if(req.method==='GET'&&path==='/api/studio/catalog')return json(res,200,{packs,example});
       if(req.method==='GET'&&path==='/api/jobs')return json(res,200,jobs.list());
       if(req.method==='GET'&&path==='/api/workflow/runs')return json(res,200,workflow.list());
@@ -59,6 +67,12 @@ export function createApp(store=new EnterpriseStore()){
       if(req.method!=='POST')return json(res,404,{error:'Not found'});
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON required'});
       const b=await body(req);
+      if(path==='/api/agent/ingest')return json(res,201,agent.ingest(b.workspace,b));
+      if(path==='/api/agent/search')return json(res,200,await agent.searchDocuments(b.workspace,b.query));
+      if(path==='/api/agent/run')return json(res,201,await agent.run(b.workspace,b.request));
+      if(path==='/api/agent/list')return json(res,200,agent.list(b.workspace));
+      if(path==='/api/agent/get')return json(res,200,agent.get(b.workspace,b.id));
+      if(path==='/api/agent/approve')return json(res,200,agent.approve(b.workspace,b.id,b.fingerprint,b.actor));
       if(path==='/api/studio/decide')return json(res,200,decide(b.message,b.token));
       if(path==='/api/studio/inspect')return json(res,200,studio.inspect(b.token));
       if(path==='/api/studio/propose')return json(res,201,studio.propose(b.token,b.spec));
