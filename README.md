@@ -1,105 +1,88 @@
-# Agentic Enterprise Superagent — Portfolio Demonstration
+# Enterprise Agentic AI Platform
 
-A synthetic, executable reconstruction of engineering patterns from a private enterprise agent skill kit, designed for professional portfolio review. The domain model, implementation, docs and examples in this repository were written specifically for public demonstration; they do not contain original commercial implementation, customer configuration, binary SDKs, internal paths or Git history.
+**An executable portfolio workbench for agentic software engineering, enterprise integration and decision intelligence.**
 
-## Full-stack enterprise workbench (v0.2)
+Public demonstration of transferable engineering patterns: specialist skill packs, context routing, governed artifact generation, asynchronous database triggers, integration workers and resource-aware project scheduling. All code and records are synthetic, newly authored for this demonstration, rather than a publication of commercial source code.
 
-The toolkit now accompanies a runnable local application inspired by several different private project families: embedded enterprise widgets, database and REST integration services, and a multi-module contact-center application. Every implementation here is newly written and uses fictional records.
+## Run locally
 
-- Service-desk inbox and Kanban widget with search and operator assignment.
-- REST server with schema and input checks, SQLite persistence, optimistic concurrency and audit logs.
-- Deterministic escalation proposal, explicit operator approval and transactional outbox.
-- Integration worker with retry budget, dead-letter status, idempotent approval and mock remote read-back.
-- Quote widget with integer-cent arithmetic and bounded discount input.
-- Responsive browser UI and HTTP integration tests.
-
-```sh
-npm start
-# Open http://127.0.0.1:3000
-```
-
-Set `DEMO_DB=:memory:` for ephemeral storage, or choose a local SQLite filename. The server binds to loopback only. No account, external API, commercial platform or license is required. Do not expose it on a network: demonstration approval is not authentication.
-
-```mermaid
-flowchart LR
-  UI[Inbox / Kanban / quote widgets] --> API[HTTP API]
-  API --> STORE[(SQLite)]
-  API --> APPROVAL[Proposal and approval]
-  APPROVAL --> STORE
-  STORE --> OUTBOX[Transactional outbox]
-  OUTBOX --> WORKER[Bounded retry worker]
-  WORKER --> MOCK[Mock external system]
-  WORKER --> AUDIT[Audit and reporting]
-```
-
-## Engineering capabilities
-
-| Capability | Demonstrated by |
-|---|---|
-| Agent skill engineering and context selection | Three modular skills; explicit routing and selective loading |
-| Agentic software engineering | Planner/reviewer interfaces, full requirement coverage, project gates, reusable patterns |
-| JavaScript / TypeScript | Dependency-free typed harness, event contracts, tests, Node.js CLI |
-| Domain-specific languages | A synthetic form grammar with parsing and symbol resolution |
-| Advanced SQL Server / Service Broker | Illustrative message contract, services, queues, transactional consumer, deduplication |
-| Validation and governance | Separate review, exact-plan approval, revision checks, read-back, audit trace |
-| Reliability | Simulated duplicate delivery, rollback and retry; cross-domain consistency tests |
-
-```mermaid
-flowchart TD
-  A[Business request] --> B[Intent and project gate]
-  B --> C[Select domain context]
-  C --> D[Planner]
-  D --> E[Validate DSL and contracts]
-  E --> F[Independent reviewer]
-  F --> G[Human approval]
-  G --> H[Mock workspace]
-  H --> I[Read-back and trace]
-  H --> J[Typed event consumer]
-  J --> K[Deduplication and rollback]
-```
-
-## Quick start
-
-Node.js 24+; no npm dependencies, accounts, API credentials or network calls.
+Requires Node.js 24+; no npm dependencies.
 
 ```sh
 npm test
-npm run demo
-# or npm start for the full-stack workbench
+npm start
+# http://127.0.0.1:3000
 ```
 
-The CLI prints a proposed change to a fictional Case form. Paste the displayed
-fingerprint to accept the exact plan; it then mutates mock state and exercises
-duplicate event handling.
+Open the workbench, generate a reviewed integration plan, inspect the seven specialist artifacts and the CPM/resource forecast, then approve the exact plan. Open **Service operations** to exercise inbox, case assignment, escalation approvals, trigger-produced outbox, failure/retry, remote read-back and the quote widget. SQLite data persists in `enterprise-demo.sqlite`; use `DEMO_DB=:memory:` for ephemeral runs.
+
+## Capability-to-evidence map
+
+| Competency | Executable evidence |
+|---|---|
+| Skill engineering & versioning | Seven specialist descriptors in `skill-registry.ts`, original three detailed skill packs |
+| Context engineering / retrieval | Keyword-ranked skill context (not vector RAG), selective context loading in toolkit |
+| Agentic engineering & governance | Specialist artifact pipeline, independent injectable reviewer, exact-plan approval, stored run and audit |
+| TypeScript / JavaScript / DSL | Node API, browser widgets, typed contracts, validated form parser and symbol resolution |
+| SQL & asynchronous triggers | SQLite AFTER UPDATE trigger, transactional outbox, rollback, multi-row and retry tests; illustrative SQL Server Broker SEND trigger |
+| Enterprise integration | REST routes, synthetic adapter, retry budget, idempotency, remote read-back |
+| MCP / tool calling | Experimental read-only legacy stdio gateway with three tools (list skills, retrieve context, forecast capacity) |
+| Project scheduling & decision intelligence | CPM forward/backward pass, slack, resource/skill calendars with daily reserve, dependency and priority scheduling, deadline feasibility and alternative staffing |
+| Analytics | Forecast ledger, utilization, workday comparison, operational KPIs, history |
+| Human-in-the-loop | Exact fingerprint approval, stale case revision checks and replay-safe state transitions |
+| Full-stack | Two browser workspaces, local Node server, SQLite persistence, API integration tests |
+| Reliability | Validation, audit, rollback, retry/dead letter, deterministic tests |
+
+## Architecture
+
+```mermaid
+flowchart TD
+ UI[Agent workbench] --> API[Local REST API]
+ API --> R[Skill registry and context retrieval]
+ R --> A[Specialist artifact templates]
+ A --> Q[Structural quality gate]
+ Q --> H[Human approval fingerprint]
+ H --> DB[(SQLite run and manifest)]
+ API --> P[CPM and resource scheduler]
+ MCP[Read-only MCP gateway] --> R
+ MCP --> P
+ O[Service operations] --> API
+ API --> C[Case transaction]
+ C --> T[Database trigger]
+ T --> OB[(Transactional outbox)]
+ OB --> W[Worker with bounded retry]
+ W --> X[Mock remote adapter]
+ W --> AUD[Audit]
+```
+
+## Model integration
+
+By default, the platform is deterministic and offline. Optionally configure a chat-completions-compatible provider using `LLM_ENDPOINT` (full endpoint URL), `LLM_MODEL`, and `LLM_API_KEY` (if required) in the process environment. The optional model receives the synthetic request and selected reference context and returns **advisory text only**. Never include confidential inputs. The provider endpoint is operator-configured, not user-selectable. No arbitrary model code is executed; the validated templates and approval decision remain independent of model output.
+
+The adapter was tested using an injected fixture, not a live paid provider.
+
+## Read-only tool integration
+
+`npm run mcp` runs a minimal legacy MCP (2025-11-25) newline-delimited JSON-RPC stdio demonstration. It supports initialize, ping, tools/list and tools/call for three read-only tools. External MCP client interoperability and newer protocol versions are not certified or tested. Example config for a legacy stdio host: command `node`, args `["/absolute/path/to/repository/mcp-stdio.ts"]`. No privileged actions are exposed.
+
+## Scheduling
+
+The sample contains 6 dependent tasks, 62 effort-hours, named specialist roles and 2h/day reserve per resource. CPM reports an unconstrained critical path of 42 effort-hours. Resource-levelled baseline is 9 workdays and the added engineer scenario is 7 workdays. The baseline cannot meet a 7-workday deadline; the tool reports unfinished work rather than silently overflowing capacity. The current scheduler uses integer workday buckets, deterministic priorities and conservative next-day dependency handoff; it is a heuristic, not a globally optimal solver. Deadline-constrained scheduling is a demonstration, not a reproduction of any proprietary TCS implementation.
+
+## Asynchronous database triggers
+
+The SQLite trigger enqueues a synthetic case event atomically when priority changes to high. The worker runs separately and enforces a three-attempt budget. A rolled-back business change leaves no queued event. `service-broker-demo.sql` illustrates a distinct request table, multi-row AFTER INSERT trigger, Service Broker SEND, transactional RECEIVE and idempotent handling; use only in an empty disposable SQL Server database. SQL Server execution, activation, sender-side cleanup, deployment permissions and poison-message policy are not implemented/tested against SQL Server.
+
+## Verification and limitations
+
+Run `npm test`: 42 tests covering the toolkit, domain service, scheduler, context selection, approvals, trigger, HTTP flow and MCP subset. Browser JavaScript syntax checked; no visual browser automation available in the development environment. The app binds to loopback; **not production authentication or authorization**. The generated artifacts are fixed synthetic templates, not autonomous arbitrary application generation; approval persists a validated manifest, does not execute generated code. The running service desk independently demonstrates real local business state changes. No real CRM/ERP endpoints, commercial SDK, original private code, customer records or secrets are part of the demo. This is a portfolio reconstruction, not evidence that every private project has been reproduced.
 
 ## Layout
 
-- `control-plane.md`: global operational rules
-- `skill-*.md`: UI DSL, TypeScript widget contracts, SQL automation
-- `reuse-catalog.md` and `playbook-case-escalation.md`: solution selection and cross-domain workflow
-- `toolkit.ts`: executable orchestration, parser, validator and synthetic adapter
-- `escalation.ts`: fictional service-desk scenario
-- `service-broker-demo.sql`: separate SQL Server Service Broker illustration
-- `toolkit.test.ts`: automated offline regression tests
-- `store.ts`: SQLite domain service, state transitions, approvals, outbox, quote math
-- `server.ts`: HTTP API and static UI hosting
-- `dashboard.html`, `dashboard.css`, `dashboard.js`: responsive web widgets and API interactions
-- `enterprise.test.ts`: database/domain tests and a live local HTTP API test
-
-Run `npm test`: 28 automated tests across the toolkit and enterprise workbench.
-
-## Scope and limitations
-
-The planner and independent reviewer are injectable callbacks with deterministic fixtures for this demo.
-It is not a running LLM or a proprietary platform clone. Its TypeScript/JavaScript
-interfaces are designed for agent integration, but no Claude/Codex API is called.
-Node executes TypeScript using native type stripping; no separate static type checker was run.
-The SQL example is illustrative and has not been executed against SQL Server. There is no live
-Service Broker integration, MCP server, vendor DSL parser, CRM connection or production
-deployment. The in-memory adapter and approval fingerprint are not enterprise security controls.
-The mock route validates UI, widget and event consistency; it does not deploy a web widget
-or perform a SQL migration. The tests validate the synthetic project, not the original
-commercial codebase or real model performance.
-
-The aim is to exhibit transferable engineering decisions in an inspectable, runnable artifact,
-not disclose proprietary software or claim unverified production outcomes.
+- `agent-platform.ts`, `skill-registry.ts`, `planning.ts`: solution proposal, context and scheduling
+- `platform.html`, `platform.js`, `platform.css`: agent workbench
+- `mcp-stdio.ts`: read-only tool gateway
+- `store.ts`, `server.ts`, `dashboard.*`: persistent service operations
+- `toolkit.ts`, `skill-*.md`, `control-plane.md`, `reuse-catalog.md`: reusable agent skill toolkit
+- `service-broker-demo.sql`: illustrative SQL Server asynchronous message processing
+- `*.test.ts`: executable regression and HTTP tests

@@ -74,3 +74,40 @@ GO
 -- Deliberately omit automatic activation; production poison-message handling,
 -- retry limits, permissions, diagnostics, encryption, and integration tests
 -- must be designed for the specific deployment.
+
+-- Asynchronous trigger example: an explicit request table is the producer.
+-- SEND participates in the caller's transaction; business processing is deferred.
+-- Separate source table avoids recursive activation of the receiver's target update.
+CREATE TABLE dbo.DemoEscalationRequest (
+    RequestId uniqueidentifier NOT NULL PRIMARY KEY DEFAULT NEWID(),
+    CaseId int NOT NULL REFERENCES dbo.DemoCase(CaseId)
+);
+GO
+CREATE TRIGGER dbo.DemoQueueEscalation
+ON dbo.DemoEscalationRequest AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @event uniqueidentifier, @case int, @dialog uniqueidentifier, @body nvarchar(max);
+    -- Handle all inserted rows, not just a scalar assignment from inserted.
+    DECLARE requests CURSOR LOCAL FAST_FORWARD FOR SELECT RequestId,CaseId FROM inserted;
+    OPEN requests;
+    FETCH NEXT FROM requests INTO @event,@case;
+    WHILE @@FETCH_STATUS=0
+    BEGIN
+        SET @body=(SELECT @event AS eventId,@case AS caseId FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);
+        BEGIN DIALOG CONVERSATION @dialog
+          FROM SERVICE [//demo/Sender] TO SERVICE N'//demo/Receiver'
+          ON CONTRACT [//demo/CaseContract] WITH ENCRYPTION=OFF;
+        SEND ON CONVERSATION @dialog MESSAGE TYPE [//demo/CaseEscalated] (@body);
+        FETCH NEXT FROM requests INTO @event,@case;
+    END;
+    CLOSE requests;
+    DEALLOCATE requests;
+END;
+GO
+-- In a disposable database:
+-- INSERT dbo.DemoCase VALUES (1,'normal'), (2,'normal');
+-- INSERT dbo.DemoEscalationRequest(CaseId) VALUES (1),(2);
+-- EXEC dbo.DemoReceiveOne; EXEC dbo.DemoReceiveOne;
+-- Sender-side EndDialog cleanup and activation/poison handling remain deployment work.

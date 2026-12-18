@@ -32,6 +32,12 @@ export class EnterpriseStore {
       CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id), body TEXT NOT NULL, created_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS proposals(id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id), revision INTEGER NOT NULL, fingerprint TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','approved')), reason TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id), payload TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','retry','delivered','dead')), attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT);
+      CREATE TRIGGER IF NOT EXISTS case_priority_outbox AFTER UPDATE OF priority ON cases
+      WHEN OLD.priority <> NEW.priority AND NEW.priority = 'high'
+      BEGIN
+        INSERT INTO outbox(id,case_id,payload,status)
+        VALUES(lower(hex(randomblob(16))),NEW.id,json_object('caseId',NEW.id,'priority',NEW.priority,'revision',NEW.revision),'pending');
+      END;
       CREATE TABLE IF NOT EXISTS remote_cases(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, entity TEXT NOT NULL, detail TEXT NOT NULL, created_at TEXT NOT NULL);
     `);
@@ -107,9 +113,7 @@ export class EnterpriseStore {
       const c=this.case(p.case_id);check(c.revision===p.revision&&c.state!=='resolved','Stale proposal',409);
       this.db.prepare("UPDATE cases SET priority='high',revision=revision+1 WHERE id=?").run(c.id);
       this.db.prepare("UPDATE proposals SET status='approved' WHERE id=?").run(id);
-      const payload=JSON.stringify({caseId:c.id,priority:'high',revision:c.revision+1});
-      this.db.prepare("INSERT INTO outbox(id,case_id,payload,status) VALUES(?,?,?,'pending')").run(id,c.id,payload);
-      this.log('approval-applied',c.id,'Change and outbox written atomically');return this.case(c.id);
+      this.log('approval-applied',c.id,'Change and trigger-produced outbox written atomically');return this.case(c.id);
     })
   }
   processSync(simulateFailure=false){
