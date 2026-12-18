@@ -3,8 +3,16 @@ import type { IncomingMessage,ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { EnterpriseStore, DomainError, calculateQuote } from './store.ts';
+import { WorkflowEngine, configuredPlanner } from './workflow.ts';
+import { portfolioExample, portfolioSchedule } from './portfolio-planning.ts';
+import { searchKnowledge } from './knowledge.ts';
+import { sampleContract, validateContract } from './schema-studio.ts';
+import { AsyncJobs } from './async-jobs.ts';
+import { Commerce } from './commerce.ts';
 import { Platform, configuredAdvisor } from './agent-platform.ts';
 const assets:Record<string,[string,string]>={
+  '/lab':['lab.html','text/html; charset=utf-8'],
+  '/lab.js':['lab.js','text/javascript; charset=utf-8'],
   '/':['platform.html','text/html; charset=utf-8'],
   '/platform.js':['platform.js','text/javascript; charset=utf-8'],
   '/platform.css':['platform.css','text/css; charset=utf-8'],
@@ -20,6 +28,9 @@ async function body(req:IncomingMessage){
 function json(res:ServerResponse,status:number,value:unknown){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
 export function createApp(store=new EnterpriseStore()){
   const platform=new Platform(store,configuredAdvisor());
+  const workflow=new WorkflowEngine(store,configuredPlanner());
+  const commerce=new Commerce(store);
+  const jobs=new AsyncJobs(store);
   return createServer(async(req,res)=>{
     const path=new URL(req.url||'/','http://localhost').pathname;
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -28,6 +39,12 @@ export function createApp(store=new EnterpriseStore()){
       if(req.method==='GET'&&assets[path]){
         const [file,mime]=assets[path];res.writeHead(200,{'Content-Type':mime});return res.end(readFileSync(new URL('./'+file,import.meta.url)));
       }
+      if(req.method==='GET'&&path==='/api/jobs')return json(res,200,jobs.list());
+      if(req.method==='GET'&&path==='/api/workflow/runs')return json(res,200,workflow.list());
+      if(req.method==='GET'&&path.startsWith('/api/workflow/runs/'))return json(res,200,workflow.get(path.split('/').pop()!));
+      if(req.method==='GET'&&path==='/api/schema/example')return json(res,200,sampleContract());
+      if(req.method==='GET'&&path==='/api/portfolio/example')return json(res,200,portfolioExample());
+      if(req.method==='GET'&&path.startsWith('/api/commerce/orders/'))return json(res,200,commerce.get(path.split('/').pop()!));
       if(req.method==='GET'&&path==='/api/platform/catalog')return json(res,200,platform.catalog());
       if(req.method==='GET'&&path==='/api/platform/runs')return json(res,200,platform.runs());
       if(req.method==='GET'&&path.startsWith('/api/platform/runs/'))return json(res,200,platform.get(path.split('/').pop()!));
@@ -37,6 +54,17 @@ export function createApp(store=new EnterpriseStore()){
       if(req.method!=='POST')return json(res,404,{error:'Not found'});
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON required'});
       const b=await body(req);
+      if(path==='/api/jobs/enqueue')return json(res,201,jobs.enqueue(b.key,b.payload));
+      if(path==='/api/jobs/run')return json(res,200,jobs.runOnce(b.fail===true));
+      if(path==='/api/schema/validate')return json(res,200,validateContract(b));
+      if(path==='/api/workflow/propose')return json(res,201,await workflow.propose(b));
+      if(path==='/api/workflow/approve')return json(res,200,workflow.approve(b.id,b.fingerprint));
+      if(path==='/api/knowledge/search')return json(res,200,searchKnowledge(b.query,b.budget??900));
+      if(path==='/api/portfolio/schedule')return json(res,200,portfolioSchedule(b));
+      if(path==='/api/commerce/create')return json(res,201,commerce.create(b.label));
+      if(path==='/api/commerce/add')return json(res,200,commerce.add(b.id,b.quantity,b.unitCents));
+      if(path==='/api/commerce/change')return json(res,200,commerce.change(b.line,b.id,b.quantity,b.unitCents));
+      if(path==='/api/commerce/remove')return json(res,200,commerce.remove(b.line));
       if(path==='/api/platform/propose')return json(res,201,await platform.propose(b.request));
       if(path==='/api/platform/approve')return json(res,200,platform.approve(b.id,b.fingerprint));
       if(path==='/api/ingest')return json(res,201,store.ingest(b.subject,b.body));
