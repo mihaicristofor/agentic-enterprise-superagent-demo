@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Enterprise Agent Workbench</title><link rel="stylesheet" href="/dashboard.css"></head>
+<body><header><div><span class="brand">E / W</span><strong>Enterprise Workbench</strong><small>Local synthetic environment</small></div><span class="live">● Local API</span></header>
+<main><div class="intro"><div><h1>Service operations</h1><p>Case management, agent approvals and integration monitoring.</p></div><button id="refresh">Refresh</button></div>
+<section class="metrics" id="metrics" aria-label="Case metrics"></section>
+<div class="layout"><section class="panel board-panel"><div class="panel-title"><h2>Case board</h2><label>Filter <input id="filter" placeholder="Search cases"></label></div><div class="board" id="board"></div></section>
+<aside class="panel detail"><h2>Case detail</h2><div id="detail"><p>Select a case to inspect its messages and actions.</p></div><h3>Agent approval inbox</h3><div id="approvals"></div></aside></div>
+<div class="layout lower"><section class="panel"><div class="panel-title"><h2>Integration queue</h2><div><button id="sync">Run worker</button> <button class="secondary" id="fail">Simulate failure</button></div></div><div id="jobs"></div></section>
+<section class="panel"><h2>Quote widget</h2><form id="quote"><label>Quantity<input name="quantity" type="number" value="2" min="1" max="10000" required></label><label>Unit price (EUR)<input name="price" type="number" min="0" step=".01" value="125" required></label><label>Discount (%)<input name="discount" type="number" min="0" max="30" step=".01" value="10" required></label><button>Calculate</button></form><div id="quote-result"></div></section></div>
+<div class="layout lower"><section class="panel"><h2>Inbound message</h2><form id="ingest"><label>Subject<input name="subject" required maxlength="120" placeholder="New service request"></label><label>Message<textarea name="body" required maxlength="2000" placeholder="Synthetic message"></textarea></label><button>Add case</button></form></section><section class="panel"><h2>Audit trail</h2><div id="audit"></div></section></div>
+<p role="status" id="status"></p></main><script type="module" src="/dashboard.js"></script></body></html>

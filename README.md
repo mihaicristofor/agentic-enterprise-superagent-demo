@@ -2,6 +2,36 @@
 
 A synthetic, executable reconstruction of engineering patterns from a private enterprise agent skill kit, designed for professional portfolio review. The domain model, implementation, docs and examples in this repository were written specifically for public demonstration; they do not contain original commercial implementation, customer configuration, binary SDKs, internal paths or Git history.
 
+## Full-stack enterprise workbench (v0.2)
+
+The toolkit now accompanies a runnable local application inspired by several different private project families: embedded enterprise widgets, database and REST integration services, and a multi-module contact-center application. Every implementation here is newly written and uses fictional records.
+
+- Service-desk inbox and Kanban widget with search and operator assignment.
+- REST server with schema and input checks, SQLite persistence, optimistic concurrency and audit logs.
+- Deterministic escalation proposal, explicit operator approval and transactional outbox.
+- Integration worker with retry budget, dead-letter status, idempotent approval and mock remote read-back.
+- Quote widget with integer-cent arithmetic and bounded discount input.
+- Responsive browser UI and HTTP integration tests.
+
+```sh
+npm start
+# Open http://127.0.0.1:3000
+```
+
+Set `DEMO_DB=:memory:` for ephemeral storage, or choose a local SQLite filename. The server binds to loopback only. No account, external API, commercial platform or license is required. Do not expose it on a network: demonstration approval is not authentication.
+
+```mermaid
+flowchart LR
+  UI[Inbox / Kanban / quote widgets] --> API[HTTP API]
+  API --> STORE[(SQLite)]
+  API --> APPROVAL[Proposal and approval]
+  APPROVAL --> STORE
+  STORE --> OUTBOX[Transactional outbox]
+  OUTBOX --> WORKER[Bounded retry worker]
+  WORKER --> MOCK[Mock external system]
+  WORKER --> AUDIT[Audit and reporting]
+```
+
 ## Engineering capabilities
 
 | Capability | Demonstrated by |
@@ -35,6 +65,7 @@ Node.js 24+; no npm dependencies, accounts, API credentials or network calls.
 ```sh
 npm test
 npm run demo
+# or npm start for the full-stack workbench
 ```
 
 The CLI prints a proposed change to a fictional Case form. Paste the displayed
@@ -50,6 +81,12 @@ duplicate event handling.
 - `escalation.ts`: fictional service-desk scenario
 - `service-broker-demo.sql`: separate SQL Server Service Broker illustration
 - `toolkit.test.ts`: automated offline regression tests
+- `store.ts`: SQLite domain service, state transitions, approvals, outbox, quote math
+- `server.ts`: HTTP API and static UI hosting
+- `dashboard.html`, `dashboard.css`, `dashboard.js`: responsive web widgets and API interactions
+- `enterprise.test.ts`: database/domain tests and a live local HTTP API test
+
+Run `npm test`: 28 automated tests across the toolkit and enterprise workbench.
 
 ## Scope and limitations
 
