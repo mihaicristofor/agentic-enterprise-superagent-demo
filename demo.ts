@@ -1,0 +1,14 @@
+import { createInterface } from 'node:readline/promises';
+import { Toolkit, mockProject, fixturePlanner, EventConsumer } from './toolkit.ts';
+import { escalation } from './escalation.ts';
+const toolkit=new Toolkit(mockProject());
+const proposal=toolkit.propose(escalation,fixturePlanner,p=>p.action==='escalate');
+console.log(JSON.stringify(proposal,null,2));
+const rl=createInterface({input:process.stdin,output:process.stdout});
+const approval=await rl.question('Paste fingerprint to approve synthetic plan: ');
+rl.close();
+toolkit.apply(proposal.plan,proposal.fingerprint,approval.trim());
+const consumer=new EventConsumer();
+const event={id:'event-demo-1',caseId:'case-demo-1',action:'escalate'} as const;
+console.log(consumer.handle(event),consumer.handle(event),Object.fromEntries(consumer.priorities));
+console.log(JSON.stringify(toolkit.trace,null,2));

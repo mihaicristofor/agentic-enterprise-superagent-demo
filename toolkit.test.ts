@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Toolkit, mockProject, fixturePlanner, parseForm, EventConsumer } from './toolkit.ts';
+import { escalation } from './escalation.ts';
+function setup(){const t=new Toolkit(mockProject());return {t,propose:()=>t.propose(escalation,fixturePlanner,()=>true)}}
+test('normal flow',()=>{const {t,propose}=setup();const p=propose();t.apply(p.plan,p.fingerprint,p.fingerprint);assert.equal(t.project.revision,2);assert.equal(t.trace.at(-1)?.stage,'verified')});
+test('advice does not execute',()=>{const {t}=setup();assert.throws(()=>t.propose({...escalation,intent:'advice'},fixturePlanner,()=>true))});
+test('missing project blocked',()=>{const {t}=setup();assert.throws(()=>t.propose({...escalation,project:''},fixturePlanner,()=>true))});
+test('unknown field blocked',()=>{const {t}=setup();assert.throws(()=>t.propose({...escalation,field:'unknown'},fixturePlanner,()=>true))});
+test('unsupported domain blocked',()=>{const {t}=setup();assert.throws(()=>t.propose({...escalation,domains:['shell'] as never},fixturePlanner,()=>true))});
+test('widget requires host',()=>{const {t}=setup();assert.throws(()=>t.propose({...escalation,domains:['widget-typescript']},fixturePlanner,()=>true))});
+test('parser rejects malformed syntax',()=>assert.throws(()=>parseForm('form Case { field priority; }',mockProject())));
+test('linker rejects unknown symbols',()=>assert.throws(()=>parseForm('form Case { field unknown; action escalate; }',mockProject())));
+test('cross-domain mismatch blocked',()=>{const {t}=setup();assert.throws(()=>t.propose(escalation,(s,c)=>({...fixturePlanner(s,c),event:'other'}),()=>true))});
+test('partial coverage blocked',()=>{const {t}=setup();assert.throws(()=>t.propose(escalation,(s,c)=>({...fixturePlanner(s,c),form:null}),()=>true))});
+test('review can reject',()=>{const {t}=setup();assert.throws(()=>t.propose(escalation,fixturePlanner,()=>false))});
+test('approval is exact',()=>{const {t,propose}=setup();const p=propose();assert.throws(()=>t.apply(p.plan,p.fingerprint,'invalid'));assert.deepEqual(t.project.forms,{})});
+test('changed plan rejected',()=>{const {t,propose}=setup();const p=propose();p.plan.field='subject';assert.throws(()=>t.apply(p.plan,p.fingerprint,p.fingerprint))});
+test('stale revision rejected',()=>{const {t,propose}=setup();const p=propose();t.project.revision++;assert.throws(()=>t.apply(p.plan,p.fingerprint,p.fingerprint))});
+test('only required context loaded',()=>{const {t}=setup();t.propose({...escalation,domains:['ui-dsl']},(s,c)=>{assert.deepEqual(Object.keys(c),['core','ui-dsl']);return fixturePlanner(s,c)},()=>true)});
+test('idempotent event delivery',()=>{const c=new EventConsumer();const e={id:'1',caseId:'1',action:'escalate'} as const;assert.equal(c.handle(e),'processed');assert.equal(c.handle(e),'duplicate');assert.equal(c.priorities.get('1'),'high')});
+test('failed event rollbacks and can retry',()=>{const c=new EventConsumer();const e={id:'1',caseId:'1',action:'escalate'} as const;assert.throws(()=>c.handle(e,true));assert.equal(c.priorities.size,0);assert.equal(c.handle(e),'processed')});
+test('same id different payload rejected',()=>{const c=new EventConsumer();const e={id:'1',caseId:'1',action:'escalate'} as const;c.handle(e);assert.throws(()=>c.handle({...e,caseId:'2'}))});
